@@ -90,6 +90,76 @@ impl Error {
 
 pub type Result<T, E = Error> = std::result::Result<T, E>;
 
+/// The Linux error number for a host error number: the guest is Linux, and
+/// numbers above 34 (ERANGE) differ on macOS; an error with no Linux
+/// counterpart becomes EIO.
+#[cfg(target_os = "macos")]
+pub fn linux_errno(code: i32) -> i32 {
+    match code {
+        1..=34 => code,
+        libc::EAGAIN => 11,
+        libc::EINPROGRESS => 115,
+        libc::EALREADY => 114,
+        libc::ENOTSOCK => 88,
+        libc::EDESTADDRREQ => 89,
+        libc::EMSGSIZE => 90,
+        libc::EPROTOTYPE => 91,
+        libc::ENOPROTOOPT => 92,
+        libc::EPROTONOSUPPORT => 93,
+        libc::ESOCKTNOSUPPORT => 94,
+        libc::ENOTSUP | libc::EOPNOTSUPP => 95,
+        libc::EPFNOSUPPORT => 96,
+        libc::EAFNOSUPPORT => 97,
+        libc::EADDRINUSE => 98,
+        libc::EADDRNOTAVAIL => 99,
+        libc::ENETDOWN => 100,
+        libc::ENETUNREACH => 101,
+        libc::ENETRESET => 102,
+        libc::ECONNABORTED => 103,
+        libc::ECONNRESET => 104,
+        libc::ENOBUFS => 105,
+        libc::EISCONN => 106,
+        libc::ENOTCONN => 107,
+        libc::ESHUTDOWN => 108,
+        libc::ETOOMANYREFS => 109,
+        libc::ETIMEDOUT => 110,
+        libc::ECONNREFUSED => 111,
+        libc::ELOOP => 40,
+        libc::ENAMETOOLONG => 36,
+        libc::EHOSTDOWN => 112,
+        libc::EHOSTUNREACH => 113,
+        libc::ENOTEMPTY => 39,
+        libc::EUSERS => 87,
+        libc::EDQUOT => 122,
+        libc::ESTALE => 116,
+        libc::EREMOTE => 66,
+        libc::ENOLCK => 37,
+        libc::ENOSYS => 38,
+        libc::EOVERFLOW => 75,
+        libc::ECANCELED => 125,
+        libc::EIDRM => 43,
+        libc::ENOMSG => 42,
+        libc::EILSEQ => 84,
+        libc::ENOATTR | libc::ENODATA => 61,
+        libc::EBADMSG => 74,
+        libc::EMULTIHOP => 72,
+        libc::ENOLINK => 67,
+        libc::ENOSR => 63,
+        libc::ENOSTR => 60,
+        libc::EPROTO => 71,
+        libc::ETIME => 62,
+        libc::ENOTRECOVERABLE => 131,
+        libc::EOWNERDEAD => 130,
+        _ => libc::EIO,
+    }
+}
+
+/// The Linux error number for a host error number: the same on Linux.
+#[cfg(not(target_os = "macos"))]
+pub fn linux_errno(code: i32) -> i32 {
+    code
+}
+
 macro_rules! fuse_no_impl {
     ($hdr:expr, $in_:expr) => {{
         log::debug!("unimplemented: hdr: {:?}, in: {:?}", $hdr, $in_);
