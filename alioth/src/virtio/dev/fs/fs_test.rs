@@ -644,7 +644,8 @@ fn test_virtio_fs_worker_end_to_end() {
             let (_, outs) = session.submit(1, &refs, &w_lens);
             let out_hdr = FuseOutHeader::read_from_bytes(&outs[0]).unwrap();
             assert_eq!(out_hdr.unique, unique);
-            assert_eq!(out_hdr.error, -libc::ENOSYS);
+            // ENOSYS as the Linux guest knows it, whatever the host calls it.
+            assert_eq!(out_hdr.error, -38);
         }
 
         // 8) Malformed descriptor chains and out-of-range queue notification do not crash worker.

@@ -326,7 +326,7 @@ where
                 hdr_out.len = (size + size_of_val(hdr_out)) as u32;
             }
             Err(e) => {
-                hdr_out.error = -e.error_code();
+                hdr_out.error = -fuse::linux_errno(e.error_code());
                 hdr_out.len = size_of_val(hdr_out) as u32;
             }
         }
